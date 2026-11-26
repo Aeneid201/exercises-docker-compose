@@ -1,0 +1,7 @@
+services:
+    web-server-compose:
+        image: devopsdockeruh/simple-web-service
+        build: .
+        volumes:
+            - ./log.txt:/usr/src/app/text.log:z
+        container_name: web-server-compose
