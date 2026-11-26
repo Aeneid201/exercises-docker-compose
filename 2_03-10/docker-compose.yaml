@@ -1,0 +1,17 @@
+services:
+    frontend:
+        image: aeneid/frontend
+        build: ../example-app/frontend
+        ports: 
+            - 5001:5001
+        environment:
+            - REACT_APP_BACKEND_URL=http://localhost:8080
+        command: ["serve", "-s", "-l", "5001", "build"]
+    backend:
+        image: aeneid/backend
+        build: ../example-app/backend
+        ports:
+            - 8080:8080
+        environment:
+            - REQUEST_ORIGIN=http://localhost:5001
+        command: ["./server"]
