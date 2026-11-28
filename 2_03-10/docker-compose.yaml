@@ -16,10 +16,21 @@ services:
             - REQUEST_ORIGIN=http://localhost:5001
             - REDIS_HOST=redis
             - POSTGRES_HOST=db
+            - POSTGRES_PASSWORD=postgres
         depends_on:
             - db
         command: ["./server"]
         restart: unless-stopped
+    nginx:
+        image: nginx
+        ports:
+            - 8000:80
+        restart: unless-stopped
+        depends_on:
+            - frontend
+            - backend
+        volumes:
+            - ./nginx.conf:/etc/nginx/nginx.conf:Z
     redis:
         image: redis:latest
     db:
