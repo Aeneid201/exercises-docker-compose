@@ -1,0 +1,43 @@
+services:
+    uptime-kuma:
+        image: louislam/uptime-kuma:2
+        restart: unless-stopped
+        ports:
+            - 3001:3001
+        volumes:
+            - ./data:/app/data:Z
+    wordpress:
+        image: wordpress
+        restart: unless-stopped
+        ports:
+            - 9000:80
+        environment:
+            WORDPRESS_DB_HOST: db
+            WORDPRESS_DB_USER: admin
+            WORDPRESS_DB_PASSWORD: admin
+            WORDPRESS_DB_NAME: my_wp_db
+        volumes:
+            - wordpress:/var/www/html
+        depends_on:
+             db:
+                condition: service_healthy
+    db:
+        image: mysql:8.0
+        restart: unless-stopped
+        environment:
+            MYSQL_DATABASE: my_wp_db
+            MYSQL_USER: admin
+            MYSQL_PASSWORD: admin
+            MYSQL_RANDOM_ROOT_PASSWORD: '1'
+        volumes:
+            - db:/var/lib/mysql
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uadmin", "-padmin"]
+            interval: 10s
+            retries: 5
+            start_period: 30s
+            timeout: 10s
+
+volumes:
+    wordpress:
+    db:
